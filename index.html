@@ -1,0 +1,1719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nguyen Dam Truong — AI &amp; Computer Vision Engineer</title>
+<meta name="description" content="AI Engineer specialising in computer vision, LLM/RAG systems, agent harness engineering and production AI on AWS / GCP.">
+<meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   DESIGN TOKENS
+   Palette derived from the reference site's dark theme:
+   charcoal surface + crimson accent.
+   ============================================================ */
+:root{
+  /* --- LIGHT (default): white surface, black text, crimson accent --- */
+  --bg:#ffffff;
+  --bg-2:#f7f7f7;
+  --card:#fcfcfc;
+  --card-2:#f4f4f4;
+  --line:#e3e3e3;
+  --line-accent:rgba(139,40,40,.24);
+  --accent:#8b2828;
+  --accent-2:#a63333;
+  --accent-3:#8b2828;
+  --text:#111111;
+  --dim:#4d4d4d;
+  --muted:#8a8a8a;
+
+  --on-accent:#ffffff;
+  --code-bg:#f7f7f7;
+  --grid:rgba(0,0,0,.045);
+  --noise-op:.018;
+  --bloom:rgba(139,40,40,.08);
+  --overlay-nav:rgba(255,255,255,.78);
+  --overlay-menu:rgba(255,255,255,.97);
+  --overlay-modal:rgba(28,28,28,.42);
+  --overlay-head:rgba(252,252,252,.96);
+  --fade:rgba(255,255,255,.86);
+  --shadow-card:0 22px 44px -26px rgba(0,0,0,.28);
+  --glow:rgba(139,40,40,.45);
+  --ok:#1f7a4d;
+
+  --font-display:'Space Grotesk','Inter',system-ui,sans-serif;
+  --font-body:'Inter',system-ui,-apple-system,sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,'SF Mono',Menlo,monospace;
+
+  --nav-h:64px;
+  --maxw:1160px;
+  --radius:4px;
+  --radius-lg:10px;
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
+
+/* --- DARK (optional, via the toggle in the nav) --- */
+[data-theme="dark"]{
+  --bg:#151515;
+  --bg-2:#1b1b1b;
+  --card:#212121;
+  --card-2:#262626;
+  --line:#2e2e2e;
+  --line-accent:rgba(224,108,108,.20);
+  --accent:#e06c6c;
+  --accent-2:#c94d4d;
+  --accent-3:#8b2828;
+  --text:#ededed;
+  --dim:#a3a3a3;
+  --muted:#707070;
+
+  --on-accent:#ffffff;
+  --code-bg:#131313;
+  --grid:rgba(255,255,255,.028);
+  --noise-op:.035;
+  --bloom:rgba(224,108,108,.14);
+  --overlay-nav:rgba(21,21,21,.72);
+  --overlay-menu:rgba(21,21,21,.97);
+  --overlay-modal:rgba(8,8,8,.86);
+  --overlay-head:rgba(27,27,27,.96);
+  --fade:rgba(21,21,21,.78);
+  --shadow-card:0 22px 44px -26px rgba(0,0,0,.9);
+  --glow:rgba(224,108,108,.8);
+  --ok:#7fd4a0;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--nav-h) + 16px)}
+body{
+  font-family:var(--font-body);
+  background:var(--bg);
+  color:var(--text);
+  font-size:15.5px;
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+body.is-locked{overflow:hidden}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+::selection{background:var(--accent-3);color:var(--on-accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
+
+/* ambient background: grid + noise + accent bloom */
+.bg-layer{position:fixed;inset:0;z-index:-2;pointer-events:none}
+.bg-grid{
+  position:absolute;inset:0;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),
+                   linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:64px 64px;
+  mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 20%,transparent 78%);
+  -webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 20%,transparent 78%);
+}
+.bg-bloom{
+  position:absolute;top:-18%;left:50%;transform:translateX(-50%);
+  width:min(980px,120vw);height:620px;
+  background:radial-gradient(circle at 50% 50%,var(--bloom),transparent 62%);
+  filter:blur(12px);
+}
+.bg-noise{
+  position:absolute;inset:0;opacity:var(--noise-op);
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");
+}
+
+/* ============================================================
+   LAYOUT PRIMITIVES
+   ============================================================ */
+.wrap{width:100%;max-width:var(--maxw);margin:0 auto;padding:0 28px}
+.section{padding:104px 0;position:relative}
+.section + .section{border-top:1px solid var(--line)}
+
+.sec-head{margin-bottom:52px}
+.sec-index{
+  font-family:var(--font-mono);font-size:12px;letter-spacing:.16em;
+  color:var(--accent);display:inline-flex;align-items:center;gap:10px;margin-bottom:14px;
+}
+.sec-index::after{content:"";width:52px;height:1px;background:linear-gradient(90deg,var(--accent),transparent)}
+.sec-title{
+  font-family:var(--font-display);font-size:clamp(28px,4.4vw,40px);
+  font-weight:600;letter-spacing:-.02em;line-height:1.15;
+}
+.sec-sub{color:var(--dim);margin-top:12px;max-width:60ch;font-size:15px}
+
+.mono{font-family:var(--font-mono)}
+.tag{
+  font-family:var(--font-mono);font-size:11.5px;letter-spacing:.04em;
+  color:var(--dim);padding:5px 10px;border:1px solid var(--line);
+  border-radius:var(--radius);background:rgba(255,255,255,.015);white-space:nowrap;
+}
+.tag-accent{color:var(--accent);border-color:var(--line-accent);background:rgba(224,108,108,.06)}
+.tag-row{display:flex;flex-wrap:wrap;gap:8px}
+
+.btn{
+  display:inline-flex;align-items:center;gap:9px;
+  padding:13px 22px;border-radius:var(--radius);
+  font-family:var(--font-mono);font-size:13px;letter-spacing:.03em;
+  border:1px solid var(--line);transition:all .3s var(--ease);
+}
+.btn svg{width:15px;height:15px;flex:none}
+.btn-primary{background:var(--accent-3);border-color:var(--accent-2);color:var(--on-accent)}
+.btn-primary:hover{background:var(--accent-2);box-shadow:0 0 0 1px var(--accent-2),0 10px 30px -12px var(--glow);transform:translateY(-2px)}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-2px)}
+
+/* corner-bracket motif — a nod to detection boxes */
+.brackets{position:relative}
+.brackets::before,.brackets::after{
+  content:"";position:absolute;width:13px;height:13px;
+  border:1px solid var(--line-accent);transition:border-color .35s var(--ease);
+}
+.brackets::before{top:-1px;left:-1px;border-right:0;border-bottom:0}
+.brackets::after{bottom:-1px;right:-1px;border-left:0;border-top:0}
+.brackets:hover::before,.brackets:hover::after{border-color:var(--accent)}
+
+/* ============================================================
+   NAV
+   ============================================================ */
+.nav{
+  position:fixed;top:0;left:0;right:0;height:var(--nav-h);z-index:900;
+  border-bottom:1px solid transparent;transition:all .35s var(--ease);
+}
+.nav.scrolled{
+  background:var(--overlay-nav);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom-color:var(--line);
+}
+.nav-inner{
+  height:100%;max-width:var(--maxw);margin:0 auto;padding:0 28px;
+  display:flex;align-items:center;justify-content:space-between;gap:20px;
+}
+.brand{font-family:var(--font-mono);font-size:13.5px;letter-spacing:.06em;display:flex;align-items:center;gap:9px}
+.brand i{width:7px;height:7px;background:var(--accent);border-radius:50%;display:block;box-shadow:0 0 10px var(--accent)}
+.brand b{font-weight:500}
+.brand span{color:var(--muted)}
+.nav-links{display:flex;align-items:center;gap:4px}
+.nav-links a{
+  font-family:var(--font-mono);font-size:12.5px;letter-spacing:.03em;color:var(--dim);
+  padding:8px 13px;border-radius:var(--radius);transition:color .25s var(--ease),background .25s var(--ease);
+}
+.nav-links a:hover{color:var(--text);background:rgba(255,255,255,.04)}
+.nav-links a.active{color:var(--accent)}
+.nav-cta{margin-left:10px;padding:9px 16px;border:1px solid var(--line-accent);color:var(--accent)!important}
+.nav-cta:hover{background:rgba(224,108,108,.1)!important}
+.theme-toggle{
+  width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;
+  border:1px solid var(--line);border-radius:var(--radius);color:var(--dim);
+  margin-left:10px;transition:all .3s var(--ease);flex:none;
+}
+.theme-toggle:hover{color:var(--accent);border-color:var(--line-accent)}
+.theme-toggle svg{width:16px;height:16px}
+.nav-tools{display:flex;align-items:center}
+.burger{display:none;width:40px;height:40px;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:var(--radius)}
+.burger span{display:block;width:17px;height:1.5px;background:var(--text);position:relative;transition:.3s var(--ease)}
+.burger span::before,.burger span::after{content:"";position:absolute;left:0;width:17px;height:1.5px;background:var(--text);transition:.3s var(--ease)}
+.burger span::before{top:-5.5px}.burger span::after{top:5.5px}
+.burger.open span{background:transparent}
+.burger.open span::before{top:0;transform:rotate(45deg)}
+.burger.open span::after{top:0;transform:rotate(-45deg)}
+.mobile-menu{
+  position:fixed;top:var(--nav-h);left:0;right:0;z-index:899;
+  background:var(--overlay-menu);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--line);padding:14px 28px 26px;
+  display:none;flex-direction:column;gap:2px;
+}
+.mobile-menu.open{display:flex}
+.mobile-menu a{
+  font-family:var(--font-mono);font-size:15px;color:var(--dim);
+  padding:15px 4px;border-bottom:1px solid var(--line);
+}
+.mobile-menu a:last-child{border-bottom:0}
+.mobile-menu a.active{color:var(--accent)}
+
+/* ============================================================
+   HERO
+   ============================================================ */
+.hero{min-height:100svh;display:flex;align-items:center;padding:calc(var(--nav-h) + 60px) 0 80px;position:relative}
+.hero-inner{max-width:960px}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:10px;
+  font-family:var(--font-mono);font-size:12px;letter-spacing:.14em;color:var(--accent);
+  border:1px solid var(--line-accent);border-radius:100px;padding:7px 16px;
+  background:rgba(224,108,108,.05);margin-bottom:30px;
+}
+.eyebrow i{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 2.6s infinite}
+@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(224,108,108,.5)}50%{opacity:.55;box-shadow:0 0 0 6px rgba(224,108,108,0)}}
+.hero h1{
+  font-family:var(--font-display);font-weight:700;
+  font-size:clamp(44px,9vw,92px);line-height:.98;letter-spacing:-.035em;margin-bottom:26px;
+}
+.hero h1 .l2{display:block;color:var(--accent)}
+.hero-statement{
+  font-family:var(--font-display);font-weight:400;
+  font-size:clamp(19px,2.7vw,29px);line-height:1.4;letter-spacing:-.01em;
+  max-width:22ch;margin-bottom:22px;
+}
+.hero-desc{color:var(--dim);max-width:60ch;margin-bottom:38px;font-size:16px}
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:52px}
+.icon-link{
+  width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;
+  border:1px solid var(--line);border-radius:var(--radius);color:var(--dim);transition:all .3s var(--ease);
+}
+.icon-link:hover{color:var(--accent);border-color:var(--line-accent);transform:translateY(-2px)}
+.icon-link svg{width:17px;height:17px}
+.hero-meta{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;
+  background:var(--line);border:1px solid var(--line);border-radius:var(--radius-lg);overflow:hidden;
+}
+.hero-meta div{background:var(--bg);padding:18px 20px}
+.hero-meta dt{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.14em;color:var(--muted);margin-bottom:7px}
+.hero-meta dd{font-size:14px;color:var(--text)}
+.scroll-hint{
+  position:absolute;bottom:34px;left:50%;transform:translateX(-50%);
+  font-family:var(--font-mono);font-size:10.5px;letter-spacing:.2em;color:var(--muted);
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+}
+.scroll-hint i{width:1px;height:36px;background:linear-gradient(var(--accent),transparent);animation:drop 2.2s infinite}
+@keyframes drop{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* ============================================================
+   ABOUT
+   ============================================================ */
+.about-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:56px;align-items:start}
+.about-body p{color:var(--dim);margin-bottom:18px;font-size:15.5px}
+.about-body p strong{color:var(--text);font-weight:500}
+.about-body p:last-child{margin-bottom:0}
+.expertise{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:30px}
+.exp-chip{
+  border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;
+  background:var(--card);transition:all .3s var(--ease);
+}
+.exp-chip:hover{border-color:var(--line-accent);background:var(--card-2);transform:translateY(-2px)}
+.exp-chip b{display:block;font-family:var(--font-display);font-size:14.5px;font-weight:500;margin-bottom:3px}
+.exp-chip span{font-family:var(--font-mono);font-size:11px;color:var(--muted)}
+.facts{border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--card);overflow:hidden}
+.facts-head{
+  padding:14px 20px;border-bottom:1px solid var(--line);background:var(--card-2);
+  font-family:var(--font-mono);font-size:11px;letter-spacing:.14em;color:var(--muted);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.facts-head em{font-style:normal;color:var(--accent)}
+.fact{display:flex;justify-content:space-between;gap:16px;padding:14px 20px;border-bottom:1px solid var(--line);font-size:14px}
+.fact:last-child{border-bottom:0}
+.fact dt{font-family:var(--font-mono);font-size:11.5px;color:var(--muted);letter-spacing:.05em;padding-top:2px}
+.fact dd{text-align:right;color:var(--text)}
+.fact dd small{display:block;color:var(--muted);font-family:var(--font-mono);font-size:11px;margin-top:2px}
+.avail{color:var(--ok)}
+
+/* ============================================================
+   EXPERIENCE TIMELINE
+   ============================================================ */
+.timeline{position:relative;padding-left:30px}
+.timeline::before{content:"";position:absolute;left:4px;top:8px;bottom:8px;width:1px;background:linear-gradient(var(--accent-3),var(--line) 55%,transparent)}
+.job{position:relative;padding-bottom:44px}
+.job:last-child{padding-bottom:0}
+.job::before{
+  content:"";position:absolute;left:-30px;top:7px;width:9px;height:9px;border-radius:50%;
+  background:var(--bg);border:1.5px solid var(--accent-2);transition:all .3s var(--ease);
+}
+.job.current::before{background:var(--accent);box-shadow:0 0 0 4px rgba(224,108,108,.16)}
+.job-date{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.08em;color:var(--accent);margin-bottom:9px}
+.job-role{font-family:var(--font-display);font-size:21px;font-weight:600;letter-spacing:-.01em}
+.job-org{font-size:14px;color:var(--dim);margin:5px 0 14px}
+.job-org span{color:var(--muted)}
+.job-desc{color:var(--dim);font-size:15px;margin-bottom:14px;max-width:70ch}
+.job-points{list-style:none;margin-bottom:16px;max-width:70ch}
+.job-points li{position:relative;padding-left:20px;color:var(--dim);font-size:14.5px;margin-bottom:8px}
+.job-points li::before{content:"▸";position:absolute;left:0;color:var(--accent);font-size:12px}
+.job-points li b{color:var(--text);font-weight:500}
+
+/* ============================================================
+   PROJECTS
+   ============================================================ */
+.featured{
+  display:grid;grid-template-columns:1fr 1fr;gap:0;
+  border:1px solid var(--line);border-radius:var(--radius-lg);overflow:hidden;
+  background:var(--card);margin-bottom:56px;
+}
+.featured-body{padding:44px 40px}
+.featured-flag{
+  font-family:var(--font-mono);font-size:11px;letter-spacing:.16em;color:var(--accent);
+  display:flex;align-items:center;gap:9px;margin-bottom:16px;
+}
+.featured-flag::before{content:"";width:24px;height:1px;background:var(--accent)}
+.featured h3{font-family:var(--font-display);font-size:clamp(24px,3vw,32px);font-weight:600;letter-spacing:-.02em;line-height:1.2;margin-bottom:14px}
+.featured p{color:var(--dim);font-size:15px;margin-bottom:22px}
+.featured-modules{display:grid;gap:9px;margin-bottom:24px}
+.fmod{display:flex;gap:12px;align-items:flex-start;padding:11px 14px;background:var(--bg-2);border:1px solid var(--line);border-radius:var(--radius)}
+.fmod b{font-family:var(--font-mono);font-size:11.5px;color:var(--accent);flex:none;padding-top:1px}
+.fmod span{font-size:13.5px;color:var(--dim)}
+.featured-visual{position:relative;background:var(--bg-2);border-left:1px solid var(--line);min-height:420px;overflow:hidden}
+.featured-results{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-bottom:24px}
+.featured-results div{background:var(--card);padding:14px 16px}
+.featured-results b{display:block;font-family:var(--font-display);font-size:20px;color:var(--accent);margin-bottom:3px}
+.featured-results span{font-family:var(--font-mono);font-size:10.5px;color:var(--muted);letter-spacing:.06em}
+
+.proj-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.pcard{
+  border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--card);
+  overflow:hidden;cursor:pointer;transition:all .4s var(--ease);
+  display:flex;flex-direction:column;text-align:left;width:100%;
+}
+.pcard:hover{transform:translateY(-5px);border-color:var(--line-accent);box-shadow:var(--shadow-card),0 0 0 1px var(--line-accent)}
+.pcard-visual{position:relative;height:168px;background:var(--bg-2);overflow:hidden;border-bottom:1px solid var(--line)}
+.pcard-visual svg{position:absolute;inset:0;width:100%;height:100%;transition:transform .6s var(--ease)}
+.pcard:hover .pcard-visual svg{transform:scale(1.07)}
+.pcard-visual::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,var(--fade));opacity:.9}
+.pcard-no{
+  position:absolute;top:12px;left:14px;z-index:2;
+  font-family:var(--font-mono);font-size:10.5px;letter-spacing:.14em;color:var(--accent);
+}
+.pcard-year{position:absolute;top:12px;right:14px;z-index:2;font-family:var(--font-mono);font-size:10.5px;color:var(--muted)}
+.pcard-body{padding:20px;display:flex;flex-direction:column;flex:1}
+.pcard-body h4{font-family:var(--font-display);font-size:17px;font-weight:600;letter-spacing:-.01em;margin-bottom:9px;line-height:1.3}
+.pcard-body p{color:var(--dim);font-size:13.8px;margin-bottom:16px;flex:1}
+.pcard-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;padding-top:14px;border-top:1px solid var(--line)}
+.pcard-foot .tag-row{gap:6px}
+.pcard-open{font-family:var(--font-mono);font-size:11px;color:var(--accent);display:inline-flex;align-items:center;gap:6px;white-space:nowrap;transition:gap .3s var(--ease)}
+.pcard:hover .pcard-open{gap:11px}
+
+/* ============================================================
+   PROJECT MODAL — structure, pipeline, results
+   ============================================================ */
+.modal{
+  position:fixed;inset:0;z-index:1000;display:none;
+  background:var(--overlay-modal);backdrop-filter:blur(6px);
+  padding:calc(var(--nav-h) - 20px) 20px 20px;overflow-y:auto;
+}
+.modal.open{display:block;animation:fade .3s var(--ease)}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.modal-box{
+  max-width:940px;margin:0 auto;background:var(--bg-2);
+  border:1px solid var(--line);border-radius:var(--radius-lg);overflow:hidden;
+  animation:rise .42s var(--ease);
+}
+@keyframes rise{from{transform:translateY(22px);opacity:0}to{transform:none;opacity:1}}
+.modal-head{
+  position:sticky;top:0;z-index:3;background:var(--overlay-head);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);padding:20px 28px;
+  display:flex;align-items:flex-start;justify-content:space-between;gap:20px;
+}
+.modal-head h3{font-family:var(--font-display);font-size:22px;font-weight:600;letter-spacing:-.015em;margin-bottom:6px}
+.modal-head .mono{font-size:11.5px;color:var(--muted);letter-spacing:.08em}
+.modal-close{width:36px;height:36px;border:1px solid var(--line);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;flex:none;color:var(--dim);transition:.3s var(--ease)}
+.modal-close:hover{color:var(--accent);border-color:var(--line-accent);transform:rotate(90deg)}
+.modal-body{padding:28px}
+.mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-bottom:28px}
+.mgrid div{background:var(--card);padding:14px 16px}
+.mgrid dt{font-family:var(--font-mono);font-size:10px;letter-spacing:.13em;color:var(--muted);margin-bottom:6px}
+.mgrid dd{font-size:13.5px}
+.mblock{margin-bottom:28px}
+.mblock:last-child{margin-bottom:0}
+.mblock h5{
+  font-family:var(--font-mono);font-size:11.5px;letter-spacing:.14em;color:var(--accent);
+  margin-bottom:14px;display:flex;align-items:center;gap:10px;
+}
+.mblock h5::after{content:"";flex:1;height:1px;background:var(--line)}
+.mblock p{color:var(--dim);font-size:14.5px}
+.mlist{list-style:none}
+.mlist li{position:relative;padding-left:20px;color:var(--dim);font-size:14.5px;margin-bottom:9px}
+.mlist li::before{content:"▸";position:absolute;left:0;color:var(--accent);font-size:11px;top:1px}
+.mlist li b{color:var(--text);font-weight:500}
+.tree{
+  font-family:var(--font-mono);font-size:12.5px;line-height:1.85;color:var(--dim);
+  background:var(--code-bg);border:1px solid var(--line);border-radius:var(--radius);
+  padding:20px 22px;overflow-x:auto;white-space:pre;
+}
+.tree .d{color:var(--accent)}
+.tree .c{color:var(--muted)}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:9px}
+.flow-node{
+  font-family:var(--font-mono);font-size:11.5px;padding:9px 13px;
+  border:1px solid var(--line);border-radius:var(--radius);background:var(--card);
+  color:var(--dim);transition:.3s var(--ease);
+}
+.flow-node:hover{border-color:var(--line-accent);color:var(--accent)}
+.flow-arrow{color:var(--muted);font-family:var(--font-mono);font-size:12px}
+
+/* ============================================================
+   SKILLS
+   ============================================================ */
+.skill-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.skill-card{
+  border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--card);
+  padding:26px 24px;transition:all .35s var(--ease);
+}
+.skill-card:hover{border-color:var(--line-accent);background:var(--card-2)}
+.skill-card h4{
+  font-family:var(--font-display);font-size:16px;font-weight:600;margin-bottom:6px;
+  display:flex;align-items:center;gap:10px;
+}
+.skill-card h4 i{width:5px;height:5px;background:var(--accent);border-radius:50%;flex:none}
+.skill-note{font-family:var(--font-mono);font-size:11px;color:var(--muted);margin-bottom:18px;padding-left:15px}
+.pill{
+  font-family:var(--font-mono);font-size:11.5px;padding:6px 11px;border-radius:100px;
+  border:1px solid var(--line);color:var(--dim);background:var(--bg-2);
+  transition:all .28s var(--ease);cursor:default;
+}
+.pill:hover{color:var(--accent);border-color:var(--line-accent);background:rgba(224,108,108,.07);transform:translateY(-2px)}
+.pill.core{color:var(--text);border-color:var(--line-accent)}
+
+/* ============================================================
+   PIPELINE / ARCHITECTURE
+   ============================================================ */
+.pipe{display:grid;grid-template-columns:repeat(7,1fr);gap:0;border:1px solid var(--line);border-radius:var(--radius-lg);overflow:hidden;background:var(--card)}
+.stage{
+  padding:26px 16px;border-right:1px solid var(--line);position:relative;
+  cursor:pointer;transition:background .35s var(--ease);text-align:left;
+}
+.stage:last-child{border-right:0}
+.stage:hover,.stage.active{background:var(--card-2)}
+.stage-no{font-family:var(--font-mono);font-size:10px;letter-spacing:.12em;color:var(--muted);margin-bottom:12px}
+.stage-icon{width:26px;height:26px;color:var(--accent);margin-bottom:14px;opacity:.75;transition:opacity .3s var(--ease)}
+.stage:hover .stage-icon,.stage.active .stage-icon{opacity:1}
+.stage b{display:block;font-family:var(--font-display);font-size:14px;font-weight:500;margin-bottom:6px}
+.stage span{font-family:var(--font-mono);font-size:10.5px;color:var(--muted);line-height:1.6;display:block}
+.stage::after{
+  content:"";position:absolute;bottom:0;left:0;right:0;height:2px;
+  background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform .4s var(--ease);
+}
+.stage:hover::after,.stage.active::after{transform:scaleX(1)}
+.pipe-detail{
+  margin-top:18px;border:1px solid var(--line-accent);border-radius:var(--radius);
+  background:var(--bg-2);padding:20px 22px;font-size:14.5px;color:var(--dim);
+}
+.pipe-detail b{color:var(--accent);font-family:var(--font-mono);font-size:12px;letter-spacing:.1em;display:block;margin-bottom:8px}
+
+/* ============================================================
+   STATS
+   ============================================================ */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border-block:1px solid var(--line)}
+.stat{background:var(--bg);padding:44px 24px;text-align:center;transition:background .35s var(--ease)}
+.stat:hover{background:var(--bg-2)}
+.stat b{display:block;font-family:var(--font-display);font-size:clamp(34px,5vw,48px);font-weight:700;letter-spacing:-.03em;color:var(--text);line-height:1}
+.stat b em{font-style:normal;color:var(--accent)}
+.stat span{display:block;font-family:var(--font-mono);font-size:11px;letter-spacing:.13em;color:var(--muted);margin-top:12px}
+
+/* ============================================================
+   CONTACT + FOOTER
+   ============================================================ */
+.contact{text-align:center;padding:120px 0}
+.contact h2{font-family:var(--font-display);font-size:clamp(32px,6vw,58px);font-weight:700;letter-spacing:-.035em;line-height:1.05;margin-bottom:22px}
+.contact h2 em{font-style:normal;color:var(--accent)}
+.contact p{color:var(--dim);max-width:46ch;margin:0 auto 38px;font-size:16.5px}
+.contact-actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-bottom:54px}
+.contact-links{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius-lg);overflow:hidden;max-width:760px;margin:0 auto}
+.clink{background:var(--bg);padding:24px 20px;transition:background .3s var(--ease);text-align:center}
+.clink:hover{background:var(--card)}
+.clink dt{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.14em;color:var(--muted);margin-bottom:9px}
+.clink dd{font-size:14px;color:var(--text);word-break:break-word}
+.clink:hover dd{color:var(--accent)}
+.footer{border-top:1px solid var(--line);padding:30px 0}
+.footer-inner{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;font-family:var(--font-mono);font-size:11.5px;color:var(--muted)}
+.footer-inner a:hover{color:var(--accent)}
+
+/* ============================================================
+   REVEAL ANIMATION
+   ============================================================ */
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width:1000px){
+  .nav-links{display:none}
+  .burger{display:flex}
+  .about-grid{grid-template-columns:1fr;gap:38px}
+  .featured{grid-template-columns:1fr}
+  .featured-visual{min-height:280px;border-left:0;border-top:1px solid var(--line);order:-1}
+  .proj-grid{grid-template-columns:repeat(2,1fr)}
+  .skill-grid{grid-template-columns:repeat(2,1fr)}
+  .pipe{grid-template-columns:repeat(2,1fr)}
+  .stage{border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .hero-meta{grid-template-columns:repeat(2,1fr)}
+  .mgrid{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:680px){
+  body{font-size:15px}
+  .wrap{padding:0 20px}
+  .nav-inner{padding:0 20px}
+  .section{padding:74px 0}
+  .hero{padding-top:calc(var(--nav-h) + 30px)}
+  .hero-actions{gap:10px}
+  .btn{padding:12px 18px;font-size:12.5px}
+  .proj-grid{grid-template-columns:1fr}
+  .skill-grid{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .contact-links{grid-template-columns:1fr}
+  .featured-body{padding:30px 22px}
+  .featured-results{grid-template-columns:1fr}
+  .expertise{grid-template-columns:1fr}
+  .modal{padding:12px 12px 40px}
+  .modal-body{padding:20px}
+  .modal-head{padding:16px 18px}
+  .timeline{padding-left:24px}
+  .job::before{left:-24px}
+  .scroll-hint{display:none}
+  .tree{font-size:11.5px;padding:16px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<div class="bg-layer"><div class="bg-grid"></div><div class="bg-bloom"></div><div class="bg-noise"></div></div>
+<!-- ================= NAV ================= -->
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a href="#home" class="brand"><i></i><b>ndam</b><span>.truong</span></a>
+    <nav class="nav-links" id="navLinks"></nav>
+    <div class="nav-tools">
+      <button class="theme-toggle" id="themeToggle" aria-label="Switch to dark theme"></button>
+      <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false"><span></span></button>
+    </div>
+  </div>
+</header>
+<nav class="mobile-menu" id="mobileMenu"></nav>
+
+<main>
+  <!-- ================= HERO ================= -->
+  <section class="hero" id="home">
+    <div class="wrap hero-inner" id="hero"></div>
+    <div class="scroll-hint"><i></i>SCROLL</div>
+  </section>
+
+  <!-- ================= ABOUT ================= -->
+  <section class="section" id="about">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="sec-index">01 / ABOUT</div>
+        <h2 class="sec-title">Engineer profile</h2>
+        <p class="sec-sub">Where I work, what I build, and the parts of the stack I own end to end.</p>
+      </div>
+      <div class="about-grid" id="aboutGrid"></div>
+    </div>
+  </section>
+
+  <!-- ================= EXPERIENCE ================= -->
+  <section class="section" id="experience">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="sec-index">02 / EXPERIENCE</div>
+        <h2 class="sec-title">Professional timeline</h2>
+        <p class="sec-sub">From X-ray inspection algorithms in C++ to leading LLM platform delivery for enterprise clients.</p>
+      </div>
+      <div class="timeline" id="timeline"></div>
+    </div>
+  </section>
+
+  <!-- ================= PROJECTS ================= -->
+  <section class="section" id="projects">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="sec-index">03 / PROJECTS</div>
+        <h2 class="sec-title">Selected work</h2>
+        <p class="sec-sub">Open any card for the full breakdown — problem, architecture, repository structure, stack and outcome.</p>
+      </div>
+      <div id="featured"></div>
+      <div class="proj-grid" id="projGrid"></div>
+    </div>
+  </section>
+
+  <!-- ================= SKILLS ================= -->
+  <section class="section" id="skills">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="sec-index">04 / SKILLS</div>
+        <h2 class="sec-title">Technical stack</h2>
+        <p class="sec-sub">Grouped by the layer of the system they belong to, not by buzzword count.</p>
+      </div>
+      <div class="skill-grid" id="skillGrid"></div>
+    </div>
+  </section>
+
+  <!-- ================= PIPELINE ================= -->
+  <section class="section" id="architecture">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="sec-index">05 / SYSTEM</div>
+        <h2 class="sec-title">How I ship an AI system</h2>
+        <p class="sec-sub">Training a model is one stage out of seven. Select a stage to see what I actually own there.</p>
+      </div>
+      <div class="pipe reveal" id="pipe"></div>
+      <div class="pipe-detail reveal" id="pipeDetail"></div>
+    </div>
+  </section>
+
+  <!-- ================= STATS ================= -->
+  <section class="stats" id="stats"></section>
+
+  <!-- ================= CONTACT ================= -->
+  <section class="contact" id="contact">
+    <div class="wrap">
+      <div class="reveal" id="contactBlock"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner" id="footer"></div>
+</footer>
+
+<!-- ================= PROJECT MODAL ================= -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-box" id="modalBox"></div>
+</div>
+<script>
+/* ============================================================
+   1. CONTENT LAYER
+   Everything personal lives here. Edit this object only —
+   the render layer below never needs to change.
+   ============================================================ */
+const CONTENT = {
+
+  profile: {
+    name1: "NGUYEN DAM",
+    name2: "TRUONG",
+    label: "AI Engineer / Computer Vision Engineer",
+    statement: "I build intelligent vision and language systems that survive production.",
+    description:
+      "4.5+ years across computer vision, LLM/RAG platforms and production AI infrastructure — from C++ X-ray inspection algorithms on the factory floor to a 25-person AI platform delivery on AWS. I own the whole path: data, model, prompt and harness layer, optimisation, API, cloud.",
+    email: "ndamtruong1@gmail.com",
+    phone: "+81 80 8827 9680",
+    github: "https://github.com/ndamtruong2k",
+    githubLabel: "github.com/ndamtruong2k",
+    linkedin: "https://linkedin.com/in/ndamtruong2k",
+    linkedinLabel: "linkedin.com/in/ndamtruong2k",
+    location: "Tokyo, Japan",
+    availability: "Open to opportunities"
+  },
+
+  heroMeta: [
+    { k: "FOCUS",      v: "Computer Vision · LLM / RAG" },
+    { k: "BASED IN",   v: "Tokyo, Japan" },
+    { k: "EXPERIENCE", v: "4.5+ years in production" },
+    { k: "STATUS",     v: "Open to opportunities" }
+  ],
+
+  nav: [
+    { id: "home",         label: "Home" },
+    { id: "about",        label: "About" },
+    { id: "experience",   label: "Experience" },
+    { id: "projects",     label: "Projects" },
+    { id: "skills",       label: "Skills" },
+    { id: "architecture", label: "System" },
+    { id: "contact",      label: "Contact", cta: true }
+  ],
+
+  about: {
+    paragraphs: [
+      "I started in <strong>robotics engineering</strong> at VNU Hanoi — University of Engineering and Technology, and moved into industrial computer vision: X-ray inspection of 4680 and jelly-roll battery cells, written in C++ against hard cycle-time budgets. That taught me that an algorithm is only as good as the pixel it fails on.",
+      "Since then I have shipped detection, OCR and tracking systems at 4K/60fps, then moved up the stack into <strong>LLM and RAG platforms</strong> — most recently as AI tech lead on a four-module insurance automation system built on AWS Bedrock with a 25-person team.",
+      "Today my work sits at the seam between models and systems: <strong>prompt engineering</strong> that is versioned and evaluated rather than improvised, and <strong>harness engineering</strong> — the tool-calling, routing, guardrail, tracing and eval scaffolding that turns a capable model into a dependable service."
+    ],
+    expertise: [
+      { t: "Computer Vision",      s: "detection · OCR · tracking" },
+      { t: "LLM / RAG",            s: "retrieval · agents · eval" },
+      { t: "Prompt Engineering",   s: "structured · versioned" },
+      { t: "Harness Engineering",  s: "tools · guardrails · traces" },
+      { t: "Cloud Architecture",   s: "AWS · GCP · serverless" },
+      { t: "Production AI",        s: "ONNX · TensorRT · CI" }
+    ],
+    facts: [
+      { k: "LOCATION",  v: "Tokyo, Japan",                          s: "open to relocation / remote" },
+      { k: "EDUCATION", v: "VNU Hanoi — UET",                       s: "B.Eng Robotics Engineering, 2018–2023" },
+      { k: "PAPER",     v: "IEEE ICCAIS 2022",                      s: "Multi-UAV coverage with V-shaped formation" },
+      { k: "CERTS",     v: "AWS Solutions Architect",               s: "+ TensorFlow Developer, IBM Scrum Master" },
+      { k: "LANGUAGES", v: "Vietnamese · English",                  s: "English: reading & writing fluent" },
+      { k: "STATUS",    v: "<span class='avail'>Open to opportunities</span>", s: "AI / CV engineering, tech lead roles" }
+    ]
+  },
+
+  experience: [
+    {
+      current: true,
+      date: "11/2025 — 07/2026",
+      role: "AI Tech Lead · AI Consultant",
+      org: "Enterprise insurance client",
+      loc: "Tokyo, Japan",
+      desc: "Led the architecture and delivery of a four-module AI automation platform covering receipt OCR, contract knowledge base, policy advisory and signature capture.",
+      points: [
+        "Owned the <b>RAG architecture</b> across contract ingestion, chunking, retrieval and answer synthesis on Amazon Bedrock.",
+        "Designed the <b>prompt and harness layer</b>: structured JSON output contracts, tool routing, retrieval guardrails and regression eval sets.",
+        "Coordinated a <b>25-person</b> cross-functional team under Scrum, from data pipeline to PostgreSQL storage and API delivery."
+      ],
+      stack: ["Python", "Java", "RAG", "Amazon Bedrock", "PostgreSQL", "AWS S3", "System Design"]
+    },
+    {
+      date: "04/2024 — 10/2025",
+      role: "AI Engineer — Computer Vision, LLM, NLP",
+      org: "HBLab JSC",
+      loc: "Hanoi, Vietnam",
+      desc: "Built vision and language systems for Japanese clients: object detection on high-resolution video, invoice OCR, and RAG-driven domain assistants.",
+      points: [
+        "Optimised <b>RT-DETR</b> to run boat detection on <b>4K 60FPS</b> footage, handling small-object and occlusion cases.",
+        "Built a horse-race finishing-order system combining detection, colour/number re-identification and rule-based ordering logic.",
+        "Delivered an <b>EnMS Q&A platform</b> generating ISO 50001 comparison reports and evaluations for 25 energy-management tasks."
+      ],
+      stack: ["Python", "PyTorch", "RT-DETR", "YOLOv8/v10", "PaddleOCR", "RAG", "LLM", "GCP"]
+    },
+    {
+      date: "04/2023 — 04/2024",
+      role: "AI Engineer — Computer Vision",
+      org: "Xavis Tech",
+      loc: "Hanoi, Vietnam",
+      desc: "Industrial X-ray inspection for battery manufacturing — measurement algorithms with pass/fail decisions on the production line.",
+      points: [
+        "Computed anode-to-cathode distances on <b>4680 cell CT scans</b> and classified cells OK / NG against tolerance.",
+        "Implemented pole counting and length measurement on jelly-roll X-ray images with CLAHE-based enhancement.",
+        "Wrote the inspection pipeline in <b>C++</b> for throughput on the plant's inspection hardware."
+      ],
+      stack: ["C++", "OpenCV", "CLAHE", "Image Enhancement", "Pole Tracking", "Computed Tomography"]
+    },
+    {
+      date: "06/2022 — 11/2022",
+      role: "Software Development Intern",
+      org: "Mobifone",
+      loc: "Hanoi, Vietnam",
+      desc: "Maintenance and enhancement work on internal software, with a Git-based team workflow.",
+      points: [
+        "Contributed to maintenance, enhancement and new-development tickets as a developer.",
+        "Practised structured OOP design and code review discipline in a production codebase."
+      ],
+      stack: ["C++", "Python", "Git", "OOP"]
+    },
+    {
+      date: "01/2022 — 06/2022",
+      role: "Software Development Intern",
+      org: "Xavis Tech",
+      loc: "Hanoi, Vietnam",
+      desc: "First exposure to industrial imaging software — tooling and image-processing utilities for the inspection team.",
+      points: [
+        "Built image-processing utilities with OpenCV and ImageJ for inspection datasets.",
+        "Supported dataset preparation and annotation workflows for detection models."
+      ],
+      stack: ["C++", "OpenCV", "ImageJ", "Git"]
+    }
+  ],
+
+  featured: {
+    id: "insurance",
+    flag: "FEATURED PROJECT",
+    title: "AI System for an Insurance Company",
+    period: "11/2025 — 07/2026",
+    blurb: "A four-module AI automation platform that reads medical receipts, understands policy documents, advises on cover and cost, and captures signed customer data — built on AWS Bedrock with a 25-person team.",
+    modules: [
+      { k: "AI Receipt",  v: "OCR extraction and classification of medical invoices and receipts." },
+      { k: "AI Document", v: "RAG knowledge base built from insurance contracts and policy documents." },
+      { k: "AI Advisor",  v: "Customised RAG consultation that calculates cost and recommends policies." },
+      { k: "AI Sign OCR", v: "Automated customer-data extraction into the database for later personalisation." }
+    ],
+    results: [
+      { b: "4", s: "AI MODULES" },
+      { b: "25", s: "TEAM SIZE" },
+      { b: "Lead", s: "AI TECH LEAD" }
+    ],
+    stack: ["Python", "Java", "RAG", "LLM", "Amazon Bedrock", "PostgreSQL", "AWS S3", "System Design"],
+    category: "llm"
+  }
+};
+</script>
+<script>
+/* ============================================================
+   2. PROJECT LAYER
+   Each project carries: problem, approach, repository
+   structure, runtime pipeline, stack and outcome.
+   The modal renders every field automatically.
+   ============================================================ */
+const PROJECTS = [
+  {
+    id: "insurance",
+    no: "01",
+    year: "2025 — 2026",
+    category: "llm",
+    title: "AI System for an Insurance Company",
+    blurb: "Four-module insurance automation: receipt OCR, contract RAG, policy advisor and signature capture.",
+    meta: { period: "11/2025 — 07/2026", role: "AI Tech Lead · AI Consultant", team: "25 people", method: "Agile / Scrum" },
+    problem: "Claims and advisory work were bottlenecked on humans reading paper: medical receipts, dense policy contracts and signed customer forms. Each document type needed a different extraction strategy, and advisors still had to compute cover and cost by hand.",
+    approach: [
+      "Split the domain into <b>four independent modules</b> so each could be evaluated and released on its own cadence.",
+      "Built a <b>contract-aware RAG</b> layer: structure-preserving chunking, hybrid retrieval, and citation-bound answer synthesis on Amazon Bedrock.",
+      "Wrapped every model call in a <b>harness</b>: JSON output contracts, tool routing, retry and fallback policy, and refusal handling when retrieval confidence is low.",
+      "Versioned prompts as artefacts with golden evaluation sets, so a prompt change is reviewed like a code change.",
+      "Persisted extracted entities into PostgreSQL to enable downstream personalised consultation."
+    ],
+    structure:
+`<span class="d">ai-insurance-platform/</span>
+├── <span class="d">services/</span>
+│   ├── <span class="d">ai_receipt/</span>        <span class="c"># OCR + invoice classification</span>
+│   ├── <span class="d">ai_document/</span>       <span class="c"># contract ingest → vector store</span>
+│   ├── <span class="d">ai_advisor/</span>        <span class="c"># cost calculation + policy advice</span>
+│   └── <span class="d">ai_sign_ocr/</span>       <span class="c"># signed form → customer record</span>
+├── <span class="d">core/</span>
+│   ├── <span class="d">llm/</span>               <span class="c"># Bedrock client, routing, fallback</span>
+│   ├── <span class="d">rag/</span>               <span class="c"># chunking, hybrid retrieval, rerank</span>
+│   ├── <span class="d">harness/</span>           <span class="c"># tools, guardrails, retries, tracing</span>
+│   └── <span class="d">schemas/</span>           <span class="c"># pydantic output contracts</span>
+├── <span class="d">prompts/</span>
+│   ├── receipt_extract.v3.md
+│   ├── advisor_system.v5.md
+│   └── <span class="d">evals/</span>             <span class="c"># golden sets + regression runner</span>
+├── <span class="d">infra/</span>                 <span class="c"># AWS IaC, S3, RDS, IAM</span>
+├── <span class="d">db/</span>migrations/
+└── <span class="d">tests/</span>`,
+    pipeline: ["Document intake (S3)", "OCR / parse", "Chunk + embed", "Hybrid retrieval", "LLM + harness", "Schema validation", "PostgreSQL", "API response"],
+    stack: ["Python", "Java", "RAG", "LLM", "Amazon Bedrock", "PostgreSQL", "AWS S3", "GitLab", "Jira"],
+    results: [
+      "Replaced manual reading of medical receipts and contracts with an automated extraction path.",
+      "Advisory answers are grounded in retrieved policy clauses rather than free generation.",
+      "Delivered as four independently deployable modules across a 25-person Scrum programme."
+    ]
+  },
+
+  {
+    id: "enms",
+    no: "02",
+    year: "2025",
+    category: "llm",
+    title: "Chatbot EnMS",
+    blurb: "ISO 50001 Q&A platform that generates comparison reports and evaluates 25 energy-management tasks.",
+    meta: { period: "04/2025 — 10/2025", role: "Project Management · AI Engineering", team: "4 people", method: "Agile / Scrum" },
+    problem: "Energy-management teams needed answers about ISO 50001 conformance without reading the standard end to end, plus statistical reports comparing their own documentation against it.",
+    approach: [
+      "Built a domain-restricted <b>RAG assistant</b> over the EnMS corpus with clause-level citation.",
+      "Added a report generator that compares uploaded statistical documents against ISO 50001 requirements.",
+      "Encoded <b>25 EnMS tasks</b> as evaluable checks so the system returns a scored assessment, not just prose.",
+      "Ran the whole stack on Google Cloud with PostgreSQL as the system of record."
+    ],
+    structure:
+`<span class="d">chatbot-enms/</span>
+├── <span class="d">app/</span>
+│   ├── <span class="d">api/</span>              <span class="c"># FastAPI routes</span>
+│   ├── <span class="d">chat/</span>             <span class="c"># session, memory, streaming</span>
+│   └── <span class="d">report/</span>           <span class="c"># ISO 50001 comparison engine</span>
+├── <span class="d">rag/</span>
+│   ├── ingest.py            <span class="c"># standard + client docs</span>
+│   ├── retriever.py
+│   └── citations.py
+├── <span class="d">tasks/</span>                <span class="c"># 25 EnMS evaluation rules</span>
+├── <span class="d">prompts/</span>
+│   ├── qa_system.md
+│   └── report_writer.md
+├── <span class="d">db/</span>                   <span class="c"># PostgreSQL schema</span>
+└── <span class="d">web/</span>                  <span class="c"># chat + report UI</span>`,
+    pipeline: ["Doc upload", "Ingest + index", "Question", "Retrieve clauses", "LLM answer", "Task scoring", "Report export"],
+    stack: ["Python", "RAG", "LLM", "PostgreSQL", "Google Cloud", "System Design", "GitLab"],
+    results: [
+      "Single interface for EnMS Q&A, conformance scoring and report generation.",
+      "25 energy-management tasks evaluated automatically against ISO 50001.",
+      "Delivered by a four-person team with combined PM and engineering ownership."
+    ]
+  },
+
+  {
+    id: "medical",
+    no: "03",
+    year: "2025 — now",
+    category: "llm",
+    title: "Medical AI Processor",
+    blurb: "Automated cost calculation for home-visit medical facilities in Japan, with a self-running AWS data loader.",
+    meta: { period: "02/2025 — Present", role: "AI Engineering", team: "6 people", method: "Agile / Scrum" },
+    problem: "Cost rules for home-visit medical care in Japan live across scattered web databases and change over time. Calculating them manually is slow and drifts out of date.",
+    approach: [
+      "Designed backend logic that combines <b>rule-based calculation</b> with ML and LLM components for the ambiguous cases.",
+      "Built an <b>autonomous data-loading architecture</b> on AWS that refreshes source databases without human intervention.",
+      "Kept the numeric path deterministic and used the LLM only for interpretation and normalisation of source text.",
+      "Structured C++ components for the compute-heavy paths and Python for orchestration."
+    ],
+    structure:
+`<span class="d">medical-ai-processor/</span>
+├── <span class="d">ingest/</span>
+│   ├── crawlers/            <span class="c"># scheduled web DB fetchers</span>
+│   ├── normalize/           <span class="c"># LLM-assisted field mapping</span>
+│   └── scheduler.py         <span class="c"># EventBridge triggers</span>
+├── <span class="d">core/</span>
+│   ├── <span class="d">pricing/</span>          <span class="c"># deterministic cost rules</span>
+│   ├── <span class="d">models/</span>           <span class="c"># ML estimators</span>
+│   └── <span class="d">llm/</span>              <span class="c"># extraction + validation</span>
+├── <span class="d">native/</span>               <span class="c"># C++ compute modules</span>
+├── <span class="d">api/</span>                  <span class="c"># REST endpoints</span>
+├── <span class="d">infra/</span>                <span class="c"># AWS: Lambda, S3, RDS</span>
+└── <span class="d">tests/</span>golden_cases/    <span class="c"># regression on known invoices</span>`,
+    pipeline: ["Scheduled crawl", "Normalize", "Store (SQL)", "Rule engine", "LLM assist", "Validate", "Cost API"],
+    stack: ["Python", "C++", "SQL", "RAG", "LLM", "AWS", "System Design"],
+    results: [
+      "Cost calculation runs end to end without manual data updates.",
+      "Deterministic pricing path kept separate from probabilistic components for auditability.",
+      "Ongoing project, currently in active development with a six-person team."
+    ]
+  },
+
+  {
+    id: "boat",
+    no: "04",
+    year: "2024 — 2025",
+    category: "vision",
+    title: "Boat Detection — 4K 60FPS",
+    blurb: "Small-object detection and position estimation on boat-race video, with RT-DETR optimised for real-time 4K.",
+    meta: { period: "09/2024 — 04/2025", role: "AI Engineering", team: "4 people", method: "Agile / Scrum" },
+    problem: "Boats occupy very few pixels in a 4K race frame, move fast, and occlude each other. An off-the-shelf detector was neither accurate enough on small objects nor fast enough for 60FPS.",
+    approach: [
+      "Trained and tuned <b>RT-DETR</b> for small-object recall, comparing against YOLOv10 as a baseline.",
+      "Applied tiled inference over the 4K frame so small boats keep enough pixels to be detected.",
+      "Optimised throughput with <b>quantization</b> and export to a runtime that sustains 60FPS.",
+      "Added position estimation so each detection maps to a track position rather than a raw box."
+    ],
+    structure:
+`<span class="d">boat-detection-4k/</span>
+├── <span class="d">data/</span>
+│   ├── cvat_export/         <span class="c"># annotation pipeline</span>
+│   └── tiles/               <span class="c"># 4K → tiled crops</span>
+├── <span class="d">models/</span>
+│   ├── rtdetr/              <span class="c"># training + configs</span>
+│   ├── yolov10/             <span class="c"># baseline comparison</span>
+│   └── export/              <span class="c"># quantization, ONNX</span>
+├── <span class="d">inference/</span>
+│   ├── tiler.py             <span class="c"># tile + merge with NMS</span>
+│   ├── tracker.py           <span class="c"># identity across frames</span>
+│   └── position.py          <span class="c"># course position estimate</span>
+├── <span class="d">native/</span>               <span class="c"># C++ real-time runner</span>
+├── <span class="d">bench/</span>                <span class="c"># FPS + mAP reports</span>
+└── <span class="d">configs/</span>`,
+    pipeline: ["4K video", "Tile frame", "RT-DETR", "Merge + NMS", "Track", "Position estimate", "Overlay output"],
+    stack: ["Python", "C++", "PyTorch", "RT-DETR", "YOLOv10", "Object Detection", "Quantization", "CVAT"],
+    results: [
+      "Detection algorithm runs on 4K 60FPS race footage.",
+      "Small-object and occlusion handling tuned specifically for the race setting.",
+      "Model export path built for deployment, not just notebook evaluation."
+    ]
+  },
+
+  {
+    id: "horse",
+    no: "05",
+    year: "2024",
+    category: "vision",
+    title: "Horse Racing Rankings",
+    blurb: "Finishing-order determination with number and jockey-colour re-identification under heavy occlusion.",
+    meta: { period: "04/2024 — 09/2024", role: "AI Engineering", team: "4 people", method: "Agile / Scrum" },
+    problem: "Deciding finishing order from video requires knowing exactly which horse crossed the line first — while horses overlap, numbers rotate out of view, and detections flicker.",
+    approach: [
+      "Detected horses and riders with <b>YOLOv8</b> and Faster R-CNN, comparing recall under occlusion.",
+      "Verified identity from the athlete's <b>number</b> plus jockey <b>colour</b> classification as a fallback cue.",
+      "Layered logical ordering rules over the raw detections so momentary occlusion does not break the ranking.",
+      "Used OpenCV for the colour and geometry work at the finish line."
+    ],
+    structure:
+`<span class="d">horse-racing-rankings/</span>
+├── <span class="d">detect/</span>
+│   ├── yolov8/              <span class="c"># horse + rider detection</span>
+│   └── faster_rcnn/         <span class="c"># comparison model</span>
+├── <span class="d">identify/</span>
+│   ├── number_ocr.py        <span class="c"># bib number reading</span>
+│   ├── color_classify.py    <span class="c"># jockey silks</span>
+│   └── fuse.py              <span class="c"># number + colour voting</span>
+├── <span class="d">ranking/</span>
+│   ├── occlusion.py         <span class="c"># gap handling</span>
+│   └── finish_logic.py      <span class="c"># crossing-order rules</span>
+├── <span class="d">data/</span>cvat/
+└── <span class="d">eval/</span>                 <span class="c"># order accuracy vs ground truth</span>`,
+    pipeline: ["Race video", "Detect", "Read number", "Colour check", "Fuse identity", "Order logic", "Ranking"],
+    stack: ["Python", "OpenCV", "YOLOv8", "Faster R-CNN", "Classification", "Object Detection", "CVAT"],
+    results: [
+      "Finishing order derived automatically from race footage.",
+      "Dual-cue identity check (number + silks) keeps ranking stable when one cue is hidden.",
+      "Rule layer makes the output explainable rather than a black-box guess."
+    ]
+  },
+
+  {
+    id: "pocr",
+    no: "06",
+    year: "2024",
+    category: "ocr",
+    title: "POCR — Invoice Recognition",
+    blurb: "Region detection plus handwritten symbol recognition on structured invoice formats, written in C++.",
+    meta: { period: "02/2024 — 08/2024", role: "AI Engineering", team: "8 people", method: "Agile / Scrum" },
+    problem: "Customers needed fields pulled out of a fixed invoice format, but the values were handwritten — so layout detection and character recognition had to be solved separately.",
+    approach: [
+      "Stage one: an image model that <b>detects regions</b> containing the fields of interest.",
+      "Stage two: <b>handwritten symbol recognition</b> inside each region using a PaddleOCR-based recogniser.",
+      "Built the whole pipeline in <b>C++</b> for integration with the existing product.",
+      "Used Labelme for annotation and kept a held-out set per invoice variant."
+    ],
+    structure:
+`<span class="d">pocr-invoice/</span>
+├── <span class="d">src/</span>
+│   ├── <span class="d">detect/</span>           <span class="c"># text region detection</span>
+│   ├── <span class="d">recognize/</span>        <span class="c"># handwritten symbol OCR</span>
+│   ├── <span class="d">layout/</span>           <span class="c"># template field mapping</span>
+│   └── <span class="d">postproc/</span>         <span class="c"># validation, checksum, format</span>
+├── <span class="d">models/</span>
+│   ├── det/                 <span class="c"># PaddleOCR detection weights</span>
+│   └── rec/                 <span class="c"># recognition weights</span>
+├── <span class="d">data/</span>labelme/         <span class="c"># annotated invoices</span>
+├── <span class="d">bench/</span>               <span class="c"># field-level accuracy</span>
+└── CMakeLists.txt`,
+    pipeline: ["Invoice scan", "Region detect", "Crop field", "Recognize text", "Map to template", "Validate", "Export"],
+    stack: ["C++", "PaddleOCR", "Text Detection", "Text Recognition", "Labelme", "GitLab"],
+    results: [
+      "Field extraction automated on a fixed invoice format including handwriting.",
+      "Two-stage design lets detection and recognition be improved independently.",
+      "Shipped as a C++ component inside the client's existing product."
+    ]
+  },
+
+  {
+    id: "ct-battery",
+    no: "07",
+    year: "2023 — 2024",
+    category: "xray",
+    title: "Computed Tomography — 4680 Battery",
+    blurb: "Anode-to-cathode distance measurement on CT scans of 4680 cells, with automated OK / NG decisions.",
+    meta: { period: "Xavis Tech", role: "AI Engineering — Computer Vision", team: "5 people", method: "Agile / Scrum" },
+    problem: "Cell safety depends on the exact spacing between anode and cathode. Measuring that from CT slices by eye is slow and inconsistent, and the decision has to be repeatable on the line.",
+    approach: [
+      "Enhanced low-contrast CT slices with <b>CLAHE</b> and filtering before any measurement.",
+      "Tracked pole positions across slices to find the true anode and cathode boundaries.",
+      "Computed distances in physical units and compared them against tolerance to emit <b>OK / NG</b>.",
+      "Implemented in C++ to meet inspection cycle time."
+    ],
+    structure:
+`<span class="d">ct-battery-4680/</span>
+├── <span class="d">src/</span>
+│   ├── <span class="d">preprocess/</span>       <span class="c"># CLAHE, denoise, normalize</span>
+│   ├── <span class="d">segment/</span>          <span class="c"># electrode boundary extraction</span>
+│   ├── <span class="d">measure/</span>          <span class="c"># anode↔cathode distance</span>
+│   └── <span class="d">decide/</span>           <span class="c"># tolerance → OK / NG</span>
+├── <span class="d">calib/</span>                <span class="c"># pixel → mm calibration</span>
+├── <span class="d">report/</span>               <span class="c"># per-cell inspection record</span>
+├── <span class="d">samples/</span>              <span class="c"># reference OK / NG scans</span>
+└── CMakeLists.txt`,
+    pipeline: ["CT scan", "Enhance", "Segment poles", "Measure gap", "Calibrate to mm", "Tolerance check", "OK / NG"],
+    stack: ["C++", "OpenCV", "Computer Vision", "Image Enhancement", "Pole Tracking", "CLAHE"],
+    results: [
+      "Repeatable, operator-independent electrode measurement.",
+      "Pass/fail decision produced automatically per cell.",
+      "Runs inside the inspection station's cycle-time budget."
+    ]
+  },
+
+  {
+    id: "jellyroll",
+    no: "08",
+    year: "2023",
+    category: "xray",
+    title: "Jelly Roll Battery Inspection",
+    blurb: "X-ray image quality assessment, pole counting and anode-to-cathode length measurement.",
+    meta: { period: "Xavis Tech", role: "AI Engineering — Computer Vision", team: "5 people", method: "Agile / Scrum" },
+    problem: "Jelly-roll X-ray images vary in exposure and sharpness. Before any measurement is trustworthy, the image itself has to be judged — then poles must be counted and measured reliably.",
+    approach: [
+      "Added an <b>image quality gate</b> that rejects scans too noisy or low-contrast to measure.",
+      "Enhanced accepted images with CLAHE, Gaussian filtering and convolution kernels tuned for pole edges.",
+      "Counted poles and measured the anode-to-cathode length per roll.",
+      "Split the C++ core from a Python analysis layer used for tuning."
+    ],
+    structure:
+`<span class="d">jellyroll-inspection/</span>
+├── <span class="d">quality/</span>
+│   ├── contrast.cpp         <span class="c"># exposure / sharpness gate</span>
+│   └── reject_rules.cpp
+├── <span class="d">enhance/</span>
+│   ├── clahe.cpp
+│   ├── gaussian.cpp
+│   └── convolution.cpp
+├── <span class="d">analyze/</span>
+│   ├── pole_count.cpp
+│   └── length_measure.cpp
+├── <span class="d">tools/</span>py/              <span class="c"># tuning + visualisation</span>
+└── <span class="d">datasets/</span>xray/`,
+    pipeline: ["X-ray capture", "Quality gate", "Enhance", "Detect poles", "Count", "Measure length", "Record"],
+    stack: ["C++", "Python", "Image Enhancement", "CLAHE", "Gaussian Filter", "Convolution"],
+    results: [
+      "Unmeasurable scans caught before they reach the measurement stage.",
+      "Pole count and electrode length produced automatically per roll.",
+      "Tuning workflow separated from the production C++ path."
+    ]
+  },
+
+  {
+    id: "niryo",
+    no: "09",
+    year: "2022",
+    category: "robotics",
+    title: "Niryo Robot — Pick and Place",
+    blurb: "Camera-guided grasping with a deep-learning classifier deciding which object to pick.",
+    meta: { period: "Personal / academic", role: "Developer", team: "Solo", method: "Agile / Scrum" },
+    problem: "A robot arm can only grasp what it can locate. The camera frame had to be converted into arm coordinates, and the arm had to distinguish target objects from everything else on the table.",
+    approach: [
+      "Trained an object classifier with Roboflow-managed data to identify graspable targets.",
+      "Performed <b>camera calibration</b> and hand-eye transform to map pixels to arm coordinates.",
+      "Used the <b>Jacobian</b> to drive joint motion toward the computed grasp pose.",
+      "Closed the loop: detect → transform → plan → grasp → place."
+    ],
+    structure:
+`<span class="d">niryo-pick-place/</span>
+├── <span class="d">vision/</span>
+│   ├── dataset/             <span class="c"># Roboflow export</span>
+│   ├── train.py
+│   └── detect.py
+├── <span class="d">calibration/</span>
+│   ├── intrinsics.py        <span class="c"># camera matrix</span>
+│   └── hand_eye.py          <span class="c"># camera → base frame</span>
+├── <span class="d">control/</span>
+│   ├── jacobian.py          <span class="c"># joint velocity mapping</span>
+│   ├── grasp_planner.py
+│   └── sequence.py          <span class="c"># pick → place routine</span>
+└── <span class="d">demo/</span>`,
+    pipeline: ["Camera frame", "Detect object", "Pixel → world", "Grasp pose", "Jacobian control", "Pick", "Place"],
+    stack: ["Python", "Roboflow", "Robot Arm", "Jacobian Matrix", "Camera Calibration", "Deep Learning"],
+    results: [
+      "End-to-end vision-guided pick and place on the Niryo arm.",
+      "Calibration pipeline reusable for other camera positions.",
+      "Built and delivered solo."
+    ]
+  },
+
+  {
+    id: "uav",
+    no: "10",
+    year: "2022",
+    category: "uav",
+    title: "Multi-UAV Coverage — IEEE ICCAIS",
+    blurb: "V-shaped formation coverage strategy for patrol and surveillance, published at ICCAIS 2022, Hanoi.",
+    meta: { period: "Published 11/2022", role: "Co-author", team: "4 authors", method: "Research" },
+    problem: "Patrolling an area with several UAVs wastes flight time when their sensor footprints overlap or leave gaps. The formation geometry itself determines how efficiently the area gets covered.",
+    approach: [
+      "Modelled a <b>V-shaped formation</b> so overlapping footprints tile the swept corridor evenly.",
+      "Derived a coverage path strategy for patrol and surveillance over the target region.",
+      "Validated the strategy in simulation against baseline formations.",
+      "Published as: H. P. Quang, T. Nguyen Dam, V. N. Hoang, H. Pham Duy — ICCAIS 2022, pp. 487–492."
+    ],
+    structure:
+`<span class="d">multi-uav-coverage/</span>
+├── <span class="d">formation/</span>
+│   ├── v_shape.py           <span class="c"># geometry + spacing</span>
+│   └── footprint.py         <span class="c"># sensor coverage model</span>
+├── <span class="d">planning/</span>
+│   ├── coverage_path.py     <span class="c"># CPP over the region</span>
+│   └── patrol_cycle.py
+├── <span class="d">sim/</span>                  <span class="c"># multi-agent simulation</span>
+├── <span class="d">eval/</span>                 <span class="c"># coverage rate, overlap, time</span>
+└── <span class="d">paper/</span>                <span class="c"># ICCAIS 2022 figures</span>`,
+    pipeline: ["Region input", "Formation geometry", "Footprint model", "Coverage path", "Simulate", "Evaluate", "Publish"],
+    stack: ["Python", "Coverage Path Planning", "Multi-agent Systems", "Simulation", "IEEE ICCAIS 2022"],
+    results: [
+      "Peer-reviewed publication: doi 10.1109/ICCAIS56082.2022.9990236.",
+      "Formation strategy evaluated on coverage rate and patrol time.",
+      "Basis for later work on path planning and behaviour control."
+    ]
+  },
+
+  {
+    id: "diffdrive",
+    no: "11",
+    year: "2021 — 2022",
+    category: "robotics",
+    title: "Differential Drive Robot — Design & Fabrication",
+    blurb: "Two-wheeled research robot built for UET-VNU students, from hardware to motion planning.",
+    meta: { period: "University project", role: "Team Leader", team: "4 people", method: "Agile / Scrum" },
+    problem: "The department needed a practical research platform students could program against — reliable enough to teach motion and path planning without fighting the hardware.",
+    approach: [
+      "Designed the mechanical and electronic platform around Arduino with sonar, magnetometer and encoders.",
+      "Integrated <b>Marvelmind</b> indoor positioning for ground-truth localisation.",
+      "Implemented motion and path planning algorithms in C++ on the embedded side.",
+      "Led a four-person team through design, fabrication and handover."
+    ],
+    structure:
+`<span class="d">diff-drive-robot/</span>
+├── <span class="d">hardware/</span>
+│   ├── schematic/           <span class="c"># Arduino, drivers, power</span>
+│   └── chassis/             <span class="c"># mechanical drawings</span>
+├── <span class="d">firmware/</span>
+│   ├── motor_control.cpp    <span class="c"># PWM + encoder feedback</span>
+│   ├── odometry.cpp
+│   └── sensors.cpp          <span class="c"># sonar, HMC5883L</span>
+├── <span class="d">navigation/</span>
+│   ├── motion_planning.cpp
+│   └── path_planning.cpp
+├── <span class="d">localization/</span>         <span class="c"># Marvelmind beacons</span>
+└── <span class="d">docs/</span>lab_manual/      <span class="c"># student handbook</span>`,
+    pipeline: ["Sensors", "Odometry", "Localization", "Path planning", "Motion planning", "Motor control", "Robot"],
+    stack: ["C++", "Arduino", "Sonar", "HMC5883L", "Encoders", "Marvelmind", "Path Planning"],
+    results: [
+      "Working research platform handed to the Department of Electronics and Telecommunications, UET-VNU.",
+      "Documented so students can extend the navigation stack.",
+      "Delivered as team leader across hardware and software."
+    ]
+  },
+
+  {
+    id: "simulation",
+    no: "12",
+    year: "2022",
+    category: "robotics",
+    title: "Robotics Simulation Suite",
+    blurb: "Simulation of mobile robots, arm manipulators and UAVs performing tasks in physical environments.",
+    meta: { period: "University project", role: "Maintenance · Developer", team: "Solo", method: "Agile / Scrum" },
+    problem: "Testing planners on real hardware is slow and breaks things. The lab needed a simulation environment covering three robot types with consistent sensing and control interfaces.",
+    approach: [
+      "Built scenarios in <b>ROS</b>, Webots and CoppeliaSim for mobile bases, manipulators and UAVs.",
+      "Implemented <b>sensor fusion</b> so simulated perception matches the real sensor suite.",
+      "Ran motion planning, path planning and behaviour control against repeatable task scenarios.",
+      "Maintained the environment as shared lab infrastructure."
+    ],
+    structure:
+`<span class="d">robotics-sim-suite/</span>
+├── <span class="d">worlds/</span>
+│   ├── webots/              <span class="c"># mobile robot arenas</span>
+│   └── coppelia/            <span class="c"># manipulator + UAV scenes</span>
+├── <span class="d">ros_ws/</span>src/
+│   ├── perception/          <span class="c"># sensor fusion nodes</span>
+│   ├── planning/            <span class="c"># motion + path planning</span>
+│   └── behavior/            <span class="c"># task state machines</span>
+├── <span class="d">agents/</span>
+│   ├── mobile_base/
+│   ├── manipulator/
+│   └── uav/
+└── <span class="d">scenarios/</span>            <span class="c"># repeatable task definitions</span>`,
+    pipeline: ["Scenario", "Simulated sensors", "Sensor fusion", "Planning", "Behaviour control", "Actuation", "Metrics"],
+    stack: ["C++", "Python", "ROS", "Webots", "CoppeliaSim", "Sensor Fusion", "Behavior Control"],
+    results: [
+      "One environment covering three robot classes with shared interfaces.",
+      "Planners testable against repeatable scenarios before hardware trials.",
+      "Maintained as shared lab tooling."
+    ]
+  }
+];
+
+/* ============================================================
+   3. SKILLS — grouped by system layer
+   ============================================================ */
+const SKILLS = [
+  { t: "AI / Machine Learning", n: "model layer",
+    items: ["PyTorch","TensorFlow","Transformers","Deep Learning","Scikit-learn","Reinforcement Learning","MindSpore-style training loops"], core: 3 },
+  { t: "Computer Vision", n: "perception layer",
+    items: ["OpenCV","RT-DETR","YOLOv8 / v10","Faster R-CNN","PaddleOCR","Object Detection","Image Enhancement","CLAHE","Camera Calibration","ImageJ"], core: 4 },
+  { t: "LLM / RAG", n: "reasoning layer",
+    items: ["RAG architecture","Amazon Bedrock","Embeddings","Hybrid retrieval","Chunking strategy","Reranking","pgvector","Citation grounding"], core: 3 },
+  { t: "Prompt Engineering", n: "instruction layer",
+    items: ["System prompt design","Structured output (JSON schema)","Few-shot design","Chain-of-thought","Context engineering","Prompt versioning","Golden eval sets","Injection hardening","Token / cost tuning"], core: 4 },
+  { t: "Harness Engineering", n: "orchestration layer",
+    items: ["Agent harness design","Tool / function calling","Routing & fallback","Retry policy","Guardrails & policy layer","Tracing & observability","Regression eval harness","Sandboxed execution","Human-in-the-loop","CI for agents"], core: 4 },
+  { t: "Programming", n: "implementation layer",
+    items: ["Python","C++","C","Matlab","Java","SQL","OOP architecture","Algorithms (A*, ACO, CPP)"], core: 3 },
+  { t: "Cloud / Infrastructure", n: "platform layer",
+    items: ["AWS","Google Cloud","Docker","PostgreSQL","Linux","S3","Lambda","GitLab CI","Jira"], core: 3 },
+  { t: "Deployment / MLOps", n: "delivery layer",
+    items: ["ONNX","TensorRT","Quantization","REST API","Model serving","Monitoring","Versioned releases"], core: 3 }
+];
+
+/* ============================================================
+   4. PIPELINE — how a system actually gets shipped
+   ============================================================ */
+const PIPELINE = [
+  { t: "Data",      s: "collect · label · split",     d: "Annotation pipelines (CVAT, Labelme, Roboflow), dataset versioning, and an honest held-out split per variant — including the failure cases nobody wants in the training set." },
+  { t: "Preprocess",s: "clean · enhance · tile",      d: "CLAHE, filtering and calibration for industrial imaging; structure-preserving chunking and normalisation for documents. Most accuracy is won or lost here." },
+  { t: "Model",     s: "train · tune · compare",      d: "Detection, OCR and classification models trained and benchmarked against baselines — RT-DETR vs YOLO, Faster R-CNN vs one-stage — with the comparison written down, not assumed." },
+  { t: "Harness",   s: "tools · guards · evals",      d: "The layer that makes a model dependable: prompt contracts, tool routing, schema validation, retries and fallbacks, refusal on low retrieval confidence, tracing, and regression evals that run on every change." },
+  { t: "Optimize",  s: "quantize · export · profile", d: "Quantization, ONNX / TensorRT export and profiling until the latency budget is met — 4K at 60FPS, or an inspection cycle time on the plant floor." },
+  { t: "Serve",     s: "API · contracts · limits",    d: "REST services with typed contracts, timeouts, rate limits and graceful degradation, so a downstream failure never becomes a silent wrong answer." },
+  { t: "Operate",   s: "monitor · iterate · CI",      d: "Deployment on AWS / GCP with monitoring, versioned prompt and model releases, and a feedback path from production failures back into the eval set." }
+];
+
+/* ============================================================
+   5. STATS
+   ============================================================ */
+const STATS = [
+  { n: 4.5, suffix: "+", label: "YEARS IN PRODUCTION", decimals: 1 },
+  { n: 12,  suffix: "+", label: "PROJECTS DELIVERED",  decimals: 0 },
+  { n: 25,  suffix: "",  label: "LARGEST TEAM LED",    decimals: 0 },
+  { n: 1,   suffix: "",  label: "IEEE PUBLICATION",    decimals: 0 }
+];
+</script>
+<script>
+/* ============================================================
+   6. RENDER LAYER
+   Generic components. No personal data below this line.
+   ============================================================ */
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const A = "var(--accent)", L = "var(--line)", M = "var(--muted)";
+
+/* --- icons ---------------------------------------------- */
+const ICON = {
+  github: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.37.5 0 5.87 0 12.5c0 5.3 3.44 9.8 8.2 11.39.6.11.82-.26.82-.58v-2.2c-3.34.72-4.04-1.42-4.04-1.42-.55-1.4-1.34-1.77-1.34-1.77-1.09-.74.08-.73.08-.73 1.21.09 1.84 1.24 1.84 1.24 1.07 1.84 2.81 1.31 3.5 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.34-5.47-5.96 0-1.32.47-2.39 1.24-3.23-.13-.3-.54-1.53.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6.01 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.25 2.88.12 3.18.77.84 1.24 1.91 1.24 3.23 0 4.63-2.8 5.65-5.48 5.95.43.37.81 1.1.81 2.22v3.29c0 .32.21.7.83.58A12.01 12.01 0 0 0 24 12.5C24 5.87 18.63.5 12 .5z"/></svg>',
+  linkedin: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.55V9h3.57v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.72V1.72C24 .77 23.2 0 22.22 0z"/></svg>',
+  mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6"/></svg>',
+  arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+  moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
+  sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/></svg>'
+};
+
+/* --- procedural project visuals -------------------------- */
+function visual(cat, seed) {
+  let s = seed * 9301 + 49297;
+  const rnd = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
+  const box = (x, y, w, h, o) =>
+    `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="${A}" stroke-width="1" opacity="${o}"/>` +
+    `<rect x="${x}" y="${y}" width="6" height="1.4" fill="${A}" opacity="${o}"/>` +
+    `<rect x="${x}" y="${y}" width="1.4" height="6" fill="${A}" opacity="${o}"/>`;
+  let inner = "";
+
+  if (cat === "vision" || cat === "ocr") {
+    for (let i = 0; i < 26; i++)
+      inner += `<line x1="0" y1="${i * 12}" x2="400" y2="${i * 12}" stroke="${L}" stroke-width=".6" opacity=".55"/>`;
+    if (cat === "ocr") {
+      for (let i = 0; i < 7; i++)
+        inner += `<rect x="46" y="${34 + i * 24}" width="${90 + rnd() * 190}" height="7" fill="${M}" opacity=".38" rx="1"/>`;
+      inner += box(40, 28, 300, 46, .95) + box(40, 116, 250, 44, .6);
+    } else {
+      for (let i = 0; i < 5; i++)
+        inner += box(30 + rnd() * 250, 24 + rnd() * 130, 42 + rnd() * 74, 30 + rnd() * 46, .35 + rnd() * .6);
+    }
+  } else if (cat === "llm") {
+    const pts = [];
+    for (let i = 0; i < 13; i++) pts.push([36 + rnd() * 330, 26 + rnd() * 168]);
+    pts.forEach((p, i) => pts.forEach((q, j) => {
+      if (j > i && Math.hypot(p[0] - q[0], p[1] - q[1]) < 118)
+        inner += `<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="${A}" stroke-width=".7" opacity=".28"/>`;
+    }));
+    pts.forEach((p, i) =>
+      inner += `<circle cx="${p[0]}" cy="${p[1]}" r="${i % 4 === 0 ? 5.5 : 3}" fill="${i % 4 === 0 ? A : M}" opacity="${i % 4 === 0 ? .9 : .55}"/>`);
+  } else if (cat === "xray") {
+    for (let i = 0; i < 13; i++)
+      inner += `<circle cx="200" cy="110" r="${16 + i * 12}" fill="none" stroke="${i % 3 === 0 ? A : L}" stroke-width="1" opacity="${i % 3 === 0 ? .5 : .75}"/>`;
+    inner += `<line x1="200" y1="34" x2="200" y2="186" stroke="${A}" stroke-width="1" opacity=".7" stroke-dasharray="3 5"/>`;
+    inner += `<circle cx="200" cy="110" r="5" fill="${A}"/>`;
+  } else if (cat === "uav") {
+    for (let i = 0; i < 5; i++) {
+      const x = 200 + (i - 2) * 52, y = 74 + Math.abs(i - 2) * 32;
+      inner += `<circle cx="${x}" cy="${y}" r="26" fill="${A}" opacity=".07"/>`;
+      inner += `<path d="M${x - 7} ${y} h14 M${x} ${y - 7} v14" stroke="${A}" stroke-width="1.4" opacity=".9"/>`;
+      inner += `<circle cx="${x}" cy="${y}" r="26" fill="none" stroke="${A}" stroke-width=".7" opacity=".35"/>`;
+    }
+  } else { /* robotics */
+    let d = "M30 172", x = 30, y = 172;
+    for (let i = 0; i < 6; i++) {
+      x += 40 + rnd() * 26; y = 40 + rnd() * 128;
+      d += ` L${x} ${y}`;
+      inner += `<circle cx="${x}" cy="${y}" r="3.4" fill="${A}" opacity=".85"/>`;
+    }
+    inner += `<path d="${d}" fill="none" stroke="${A}" stroke-width="1.2" opacity=".65" stroke-dasharray="5 4"/>`;
+    for (let i = 0; i < 9; i++)
+      inner += `<line x1="${i * 46}" y1="0" x2="${i * 46}" y2="220" stroke="${L}" stroke-width=".6" opacity=".6"/>`;
+  }
+  return `<svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice">${inner}</svg>`;
+}
+
+/* --- nav -------------------------------------------------- */
+function renderNav() {
+  const html = CONTENT.nav.map(n =>
+    `<a href="#${n.id}" data-nav="${n.id}"${n.cta ? ' class="nav-cta"' : ''}>${n.label}</a>`).join("");
+  $("#navLinks").innerHTML = html;
+  $("#mobileMenu").innerHTML = CONTENT.nav.map(n =>
+    `<a href="#${n.id}" data-nav="${n.id}">${n.label}</a>`).join("");
+}
+
+/* --- hero ------------------------------------------------- */
+function renderHero() {
+  const p = CONTENT.profile;
+  $("#hero").innerHTML = `
+    <div class="eyebrow reveal"><i></i>${p.label}</div>
+    <h1 class="reveal">${p.name1}<span class="l2">${p.name2}</span></h1>
+    <p class="hero-statement reveal">${p.statement}</p>
+    <p class="hero-desc reveal">${p.description}</p>
+    <div class="hero-actions reveal">
+      <a href="#projects" class="btn btn-primary">View Projects ${ICON.arrow}</a>
+      <a href="#contact" class="btn btn-ghost">Contact Me</a>
+      <a href="${p.github}" target="_blank" rel="noopener" class="icon-link" aria-label="GitHub">${ICON.github}</a>
+      <a href="${p.linkedin}" target="_blank" rel="noopener" class="icon-link" aria-label="LinkedIn">${ICON.linkedin}</a>
+    </div>
+    <dl class="hero-meta reveal">
+      ${CONTENT.heroMeta.map(m => `<div><dt>${m.k}</dt><dd>${m.v}</dd></div>`).join("")}
+    </dl>`;
+}
+
+/* --- about ------------------------------------------------ */
+function renderAbout() {
+  const a = CONTENT.about;
+  $("#aboutGrid").innerHTML = `
+    <div class="about-body reveal">
+      ${a.paragraphs.map(t => `<p>${t}</p>`).join("")}
+      <div class="expertise">
+        ${a.expertise.map(e => `<div class="exp-chip"><b>${e.t}</b><span>${e.s}</span></div>`).join("")}
+      </div>
+    </div>
+    <dl class="facts reveal">
+      <div class="facts-head"><span>PROFILE</span><em>● ACTIVE</em></div>
+      ${a.facts.map(f => `<div class="fact"><dt>${f.k}</dt><dd>${f.v}<small>${f.s}</small></dd></div>`).join("")}
+    </dl>`;
+}
+
+/* --- experience ------------------------------------------- */
+function renderExperience() {
+  $("#timeline").innerHTML = CONTENT.experience.map(j => `
+    <article class="job reveal${j.current ? ' current' : ''}">
+      <div class="job-date">${j.date}${j.current ? ' · CURRENT' : ''}</div>
+      <h3 class="job-role">${j.role}</h3>
+      <div class="job-org">${j.org} <span>· ${j.loc}</span></div>
+      <p class="job-desc">${j.desc}</p>
+      <ul class="job-points">${j.points.map(p => `<li>${p}</li>`).join("")}</ul>
+      <div class="tag-row">${j.stack.map(s => `<span class="tag">${s}</span>`).join("")}</div>
+    </article>`).join("");
+}
+
+/* --- projects --------------------------------------------- */
+function renderProjects() {
+  const f = CONTENT.featured;
+  $("#featured").innerHTML = `
+    <div class="featured reveal">
+      <div class="featured-body">
+        <div class="featured-flag">${f.flag} · ${f.period}</div>
+        <h3>${f.title}</h3>
+        <p>${f.blurb}</p>
+        <div class="featured-modules">
+          ${f.modules.map(m => `<div class="fmod"><b>${m.k}</b><span>${m.v}</span></div>`).join("")}
+        </div>
+        <div class="featured-results">
+          ${f.results.map(r => `<div><b>${r.b}</b><span>${r.s}</span></div>`).join("")}
+        </div>
+        <div class="tag-row" style="margin-bottom:26px">
+          ${f.stack.map(s => `<span class="tag tag-accent">${s}</span>`).join("")}
+        </div>
+        <button class="btn btn-primary" data-open="${f.id}">View full breakdown ${ICON.arrow}</button>
+      </div>
+      <div class="featured-visual">${visual(f.category, 7)}</div>
+    </div>`;
+
+  $("#projGrid").innerHTML = PROJECTS.filter(p => p.id !== CONTENT.featured.id).map((p, i) => `
+    <button class="pcard reveal brackets" data-open="${p.id}">
+      <div class="pcard-visual">
+        <span class="pcard-no">PROJECT ${p.no}</span>
+        <span class="pcard-year">${p.year}</span>
+        ${visual(p.category, i + 3)}
+      </div>
+      <div class="pcard-body">
+        <h4>${p.title}</h4>
+        <p>${p.blurb}</p>
+        <div class="pcard-foot">
+          <div class="tag-row">${p.stack.slice(0, 2).map(s => `<span class="tag">${s}</span>`).join("")}</div>
+          <span class="pcard-open">Structure ${ICON.arrow}</span>
+        </div>
+      </div>
+    </button>`).join("");
+}
+
+/* --- skills ----------------------------------------------- */
+function renderSkills() {
+  $("#skillGrid").innerHTML = SKILLS.map(s => `
+    <div class="skill-card reveal">
+      <h4><i></i>${s.t}</h4>
+      <div class="skill-note">${s.n}</div>
+      <div class="tag-row">
+        ${s.items.map((it, i) => `<span class="pill${i < s.core ? ' core' : ''}">${it}</span>`).join("")}
+      </div>
+    </div>`).join("");
+}
+
+/* --- pipeline --------------------------------------------- */
+function renderPipeline() {
+  $("#pipe").innerHTML = PIPELINE.map((p, i) => `
+    <button class="stage${i === 0 ? ' active' : ''}" data-stage="${i}">
+      <div class="stage-no">${String(i + 1).padStart(2, "0")}</div>
+      <b>${p.t}</b><span>${p.s}</span>
+    </button>`).join("");
+  setStage(0);
+  $$("[data-stage]").forEach(el => {
+    const go = () => setStage(+el.dataset.stage);
+    el.addEventListener("click", go);
+    el.addEventListener("mouseenter", go);
+  });
+}
+function setStage(i) {
+  $$(".stage").forEach((s, k) => s.classList.toggle("active", k === i));
+  $("#pipeDetail").innerHTML = `<b>${String(i + 1).padStart(2, "0")} · ${PIPELINE[i].t.toUpperCase()}</b>${PIPELINE[i].d}`;
+}
+
+/* --- stats ------------------------------------------------ */
+function renderStats() {
+  $("#stats").innerHTML = STATS.map(s =>
+    `<div class="stat"><b data-count="${s.n}" data-dec="${s.decimals}">0</b><span>${s.label}</span></div>`
+  ).join("");
+  $$(".stat").forEach((el, i) => {
+    el.querySelector("b").insertAdjacentHTML("beforeend", `<em>${STATS[i].suffix}</em>`);
+  });
+}
+function runCounter(b) {
+  const target = parseFloat(b.dataset.count), dec = +b.dataset.dec, suffix = b.querySelector("em").textContent;
+  const dur = 1300, t0 = performance.now();
+  const step = now => {
+    const k = Math.min(1, (now - t0) / dur);
+    const eased = 1 - Math.pow(1 - k, 3);
+    b.innerHTML = (target * eased).toFixed(dec) + `<em>${suffix}</em>`;
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+/* --- contact + footer ------------------------------------- */
+function renderContact() {
+  const p = CONTENT.profile;
+  $("#contactBlock").innerHTML = `
+    <h2>Let's build something <em>intelligent</em>.</h2>
+    <p>Interested in computer vision, LLM / RAG applications, agent harnesses or production AI systems? I read every message.</p>
+    <div class="contact-actions">
+      <a href="mailto:${p.email}" class="btn btn-primary">${ICON.mail} Get in touch</a>
+      <a href="${p.github}" target="_blank" rel="noopener" class="btn btn-ghost">${ICON.github} GitHub</a>
+    </div>
+    <dl class="contact-links">
+      <a class="clink" href="mailto:${p.email}"><dt>EMAIL</dt><dd>${p.email}</dd></a>
+      <a class="clink" href="${p.github}" target="_blank" rel="noopener"><dt>GITHUB</dt><dd>${p.githubLabel}</dd></a>
+      <a class="clink" href="${p.linkedin}" target="_blank" rel="noopener"><dt>LINKEDIN</dt><dd>${p.linkedinLabel}</dd></a>
+    </dl>`;
+  $("#footer").innerHTML = `
+    <span>© ${new Date().getFullYear()} ${CONTENT.profile.name1} ${CONTENT.profile.name2}</span>
+    <span>${p.location} · <a href="mailto:${p.email}">${p.email}</a></span>`;
+}
+
+/* --- project modal ---------------------------------------- */
+let lastFocus = null;
+function openProject(id) {
+  const p = PROJECTS.find(x => x.id === id);
+  if (!p) return;
+  lastFocus = document.activeElement;
+  $("#modalBox").innerHTML = `
+    <div class="modal-head">
+      <div>
+        <div class="mono">PROJECT ${p.no} · ${p.year}</div>
+        <h3 id="modalTitle">${p.title}</h3>
+      </div>
+      <button class="modal-close" id="modalClose" aria-label="Close">${ICON.close}</button>
+    </div>
+    <div class="modal-body">
+      <dl class="mgrid">
+        <div><dt>PERIOD</dt><dd>${p.meta.period}</dd></div>
+        <div><dt>ROLE</dt><dd>${p.meta.role}</dd></div>
+        <div><dt>TEAM</dt><dd>${p.meta.team}</dd></div>
+        <div><dt>METHOD</dt><dd>${p.meta.method}</dd></div>
+      </dl>
+      <div class="mblock"><h5>PROBLEM</h5><p>${p.problem}</p></div>
+      <div class="mblock"><h5>APPROACH</h5><ul class="mlist">${p.approach.map(a => `<li>${a}</li>`).join("")}</ul></div>
+      <div class="mblock"><h5>PROJECT STRUCTURE</h5><div class="tree">${p.structure}</div></div>
+      <div class="mblock"><h5>RUNTIME PIPELINE</h5><div class="flow">${
+        p.pipeline.map((s, i) => `${i ? '<span class="flow-arrow">→</span>' : ''}<span class="flow-node">${s}</span>`).join("")
+      }</div></div>
+      <div class="mblock"><h5>OUTCOME</h5><ul class="mlist">${p.results.map(r => `<li>${r}</li>`).join("")}</ul></div>
+      <div class="mblock"><h5>STACK</h5><div class="tag-row">${p.stack.map(s => `<span class="tag tag-accent">${s}</span>`).join("")}</div></div>
+    </div>`;
+  const m = $("#modal");
+  m.classList.add("open");
+  document.body.classList.add("is-locked");
+  m.scrollTop = 0;
+  $("#modalClose").focus();
+  $("#modalClose").addEventListener("click", closeProject);
+}
+function closeProject() {
+  $("#modal").classList.remove("open");
+  document.body.classList.remove("is-locked");
+  if (lastFocus) lastFocus.focus();
+}
+
+/* ============================================================
+   7. INTERACTIONS
+   ============================================================ */
+function init() {
+  renderNav(); renderHero(); renderAbout(); renderExperience();
+  renderProjects(); renderSkills(); renderPipeline(); renderStats(); renderContact();
+
+  /* sticky nav state */
+  const nav = $("#nav");
+  const onScroll = () => nav.classList.toggle("scrolled", window.scrollY > 24);
+  onScroll();
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  /* theme toggle (light default, dark on demand — no storage used) */
+  const themeBtn = $("#themeToggle");
+  const paintTheme = () => {
+    const dark = document.documentElement.dataset.theme === "dark";
+    themeBtn.innerHTML = dark ? ICON.sun : ICON.moon;
+    themeBtn.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", dark ? "#151515" : "#ffffff");
+  };
+  paintTheme();
+  themeBtn.addEventListener("click", () => {
+    const dark = document.documentElement.dataset.theme === "dark";
+    if (dark) delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = "dark";
+    paintTheme();
+  });
+
+  /* mobile menu */
+  const burger = $("#burger"), menu = $("#mobileMenu");
+  burger.addEventListener("click", () => {
+    const open = menu.classList.toggle("open");
+    burger.classList.toggle("open", open);
+    burger.setAttribute("aria-expanded", open);
+  });
+  menu.addEventListener("click", e => {
+    if (e.target.tagName === "A") {
+      menu.classList.remove("open");
+      burger.classList.remove("open");
+      burger.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  /* scroll reveal */
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      e.target.classList.add("in");
+      io.unobserve(e.target);
+    });
+  }, { threshold: .12, rootMargin: "0px 0px -60px" });
+  $$(".reveal").forEach((el, i) => {
+    el.style.transitionDelay = Math.min(i % 6, 5) * 55 + "ms";
+    io.observe(el);
+  });
+
+  /* counters */
+  const co = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      runCounter(e.target);
+      co.unobserve(e.target);
+    });
+  }, { threshold: .5 });
+  $$("[data-count]").forEach(b => co.observe(b));
+
+  /* scroll spy */
+  const sections = CONTENT.nav.map(n => document.getElementById(n.id)).filter(Boolean);
+  const spy = () => {
+    const y = window.scrollY + window.innerHeight * .32;
+    let id = sections[0].id;
+    sections.forEach(s => { if (s.offsetTop <= y) id = s.id; });
+    $$("[data-nav]").forEach(a => a.classList.toggle("active", a.dataset.nav === id));
+  };
+  spy();
+  window.addEventListener("scroll", spy, { passive: true });
+
+  /* project modal triggers */
+  document.addEventListener("click", e => {
+    const trigger = e.target.closest("[data-open]");
+    if (trigger) { openProject(trigger.dataset.open); return; }
+    if (e.target.id === "modal") closeProject();
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && $("#modal").classList.contains("open")) closeProject();
+  });
+}
+document.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>
